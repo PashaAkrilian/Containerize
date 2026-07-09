@@ -1,0 +1,44 @@
+services:
+  app:
+    build: .
+    ports:
+      - "3000:3000"
+    # DATABASE_URL / REDIS_URL / STORAGE / PORT come from .env.
+    # Inside the compose network the db is reachable by its service name
+    # ("db"), NOT localhost — that's why .env uses @db:5432.
+    env_file:
+      - .env
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_started
+
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+    ports:
+      - "5432:5432"
+    volumes:
+      # Named volume: the actual database files live here, so data
+      # survives container restarts and even `docker compose down`.
+      - todos_pgdata:/var/lib/postgresql/data
+      # Init scripts run ONCE, on first startup with an empty volume.
+      - ./db/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 2s
+      timeout: 3s
+      retries: 15
+
+  # Stretch goal: Redis, ready for the Week 4 assignments.
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+
+volumes:
+  todos_pgdata:

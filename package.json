@@ -1,0 +1,15 @@
+{
+  "name": "todos-containerized-stack",
+  "version": "1.0.0",
+  "description": "Todo service with swappable storage: in-memory or Postgres, app + db via docker compose (FlyRank BE-04)",
+  "main": "src/index.js",
+  "scripts": {
+    "start": "node --env-file-if-exists=.env src/index.js"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "express": "^4.21.2",
+    "pg": "^8.13.1",
+    "redis": "^4.7.0"
+  }
+}
